@@ -1,0 +1,65 @@
+[build-system]
+requires = ["hatchling>=1.25.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "bugcrowd-mcp"
+version = "0.0.0"
+description = "Async FastMCP server for the Bugcrowd REST API with strict ID validation and optional read-only mode"
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+authors = [{ name = "Andrew Jerry" }]
+keywords = ["mcp", "bugcrowd", "security", "bug-bounty", "fastmcp"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Information Technology",
+    "License :: OSI Approved :: Apache Software License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Security",
+]
+dependencies = [
+    "httpx>=0.28.1",
+    "mcp>=1.26.0,<2",
+]
+
+[project.scripts]
+bugcrowd-mcp = "bugcrowd_mcp.server:main"
+
+[project.urls]
+Repository = "https://github.com/andrewjerry/bugcrowd-mcp"
+Issues = "https://github.com/andrewjerry/bugcrowd-mcp/issues"
+
+[dependency-groups]
+dev = [
+    "anyio>=4.0.0",
+    "mypy>=1.14.0",
+    "pytest>=8.0.0",
+    "ruff>=0.9.0",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/bugcrowd_mcp"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+src = ["src", "tests", "examples"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+packages = ["bugcrowd_mcp"]
+mypy_path = "src"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

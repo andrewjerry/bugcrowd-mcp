@@ -1,0 +1,29 @@
+name: Bug report
+description: Report a bug or unexpected behavior in bugcrowd-mcp
+labels: ["bug"]
+body:
+  - type: textarea
+    id: repro
+    attributes:
+      label: Reproduction steps
+      description: Minimal steps or snippet to reproduce the issue.
+      placeholder: |
+        1. Call `...`
+        2. Observe `...`
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Expected vs actual behavior
+      description: What you expected to happen and what happened instead.
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: Runtime and OS version
+      description: Python version, package version, and operating system.
+      placeholder: "Python 3.12, bugcrowd-mcp 0.1.0, macOS 15"
+    validations:
+      required: true
