@@ -100,6 +100,16 @@ def build_query_params(
     return params
 
 
+_DEFAULT_PORTS = {"http": 80, "https": 443}
+
+
+def _url_origin(url: httpx.URL) -> tuple[str, str, int | None]:
+    scheme = url.scheme.lower()
+    host = url.host.lower()
+    port = url.port if url.port is not None else _DEFAULT_PORTS.get(scheme)
+    return (scheme, host, port)
+
+
 class BugcrowdClient:
     """Async HTTP client for the Bugcrowd REST API (JSON:API v2025-04-23).
 
@@ -116,12 +126,24 @@ class BugcrowdClient:
         base_url: str = DEFAULT_API_BASE_URL,
         api_version: str = DEFAULT_API_VERSION,
         timeout: float = DEFAULT_TIMEOUT_SECONDS,
+        allow_insecure_http: bool = False,
         read_only: bool | None = None,
         transport: httpx.AsyncBaseTransport | None = None,
     ) -> None:
+        normalized_base_url = base_url.rstrip("/")
+        parsed_base = httpx.URL(normalized_base_url)
+        if parsed_base.scheme not in _DEFAULT_PORTS or not parsed_base.host:
+            raise ValueError(f"base_url must be an absolute http(s) URL: {base_url!r}")
+        if parsed_base.scheme != "https" and not allow_insecure_http:
+            raise ValueError(
+                f"base_url must use https:// unless allow_insecure_http=True: {base_url!r}"
+            )
+
         self._username = username
         self._password = password
-        self.base_url = base_url.rstrip("/")
+        self.base_url = normalized_base_url
+        self._base_origin = _url_origin(parsed_base)
+        self.allow_insecure_http = allow_insecure_http
         self.api_version = api_version
         self.timeout = timeout
         self._read_only_override = read_only
@@ -172,8 +194,10 @@ class BugcrowdClient:
             )
 
         username, password = self._resolve_credentials()
-        if not endpoint.startswith("/"):
-            raise ValueError(f"Endpoint must start with '/': {endpoint!r}")
+        if not endpoint.startswith("/") or endpoint.startswith("//") or "\\" in endpoint:
+            raise ValueError(
+                f"Endpoint must be a single-slash relative path without backslashes: {endpoint!r}"
+            )
 
         headers = {
             "Accept": "application/vnd.bugcrowd+json",
@@ -186,13 +210,16 @@ class BugcrowdClient:
             timeout=self.timeout,
             transport=self._transport,
         ) as http:
-            response = await http.request(
+            req = http.build_request(
                 normalized_method,
                 endpoint,
                 headers=headers,
                 params=params or None,
                 json=json,
             )
+            if _url_origin(req.url) != self._base_origin:
+                raise ValueError(f"Resolved URL origin does not match base_url: {str(req.url)!r}")
+            response = await http.send(req)
             response.raise_for_status()
             if response.status_code == 204 or not response.content:
                 return None

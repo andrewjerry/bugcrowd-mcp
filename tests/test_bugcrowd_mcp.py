@@ -441,3 +441,83 @@ def test_main_wires_read_only_env(monkeypatch: pytest.MonkeyPatch) -> None:
     server_mod.main([])
 
     assert captured == {"read_only": True, "ran": True}
+
+
+def test_base_url_requires_https_by_default() -> None:
+    with pytest.raises(ValueError, match="https://"):
+        BugcrowdClient(base_url="http://api.example.com")
+
+    with pytest.raises(ValueError, match="absolute http"):
+        BugcrowdClient(base_url="ftp://api.example.com")
+
+    with pytest.raises(ValueError, match="absolute http"):
+        BugcrowdClient(base_url="/relative")
+
+
+@pytest.mark.anyio
+async def test_base_url_allows_http_with_explicit_override() -> None:
+    transport = RecordingTransport()
+    client = BugcrowdClient(
+        username=_fake_cred("user"),
+        password=_fake_cred("pass"),
+        base_url="http://127.0.0.1:8080",
+        allow_insecure_http=True,
+        transport=transport,
+    )
+
+    await client.list_programs()
+
+    assert len(transport.requests) == 1
+    assert str(transport.requests[0].url) == "http://127.0.0.1:8080/programs"
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize(
+    "bad_endpoint",
+    [
+        "programs",
+        "//evil.example/programs",
+        "///evil.example/programs",
+        "\\\\evil.example\\programs",
+        "/programs\\..\\other",
+        "https://evil.example/programs",
+    ],
+)
+async def test_request_rejects_protocol_relative_and_backslash_endpoints(
+    bad_endpoint: str,
+) -> None:
+    transport = RecordingTransport()
+    client = BugcrowdClient(
+        username=_fake_cred("user"),
+        password=_fake_cred("pass"),
+        transport=transport,
+    )
+
+    with pytest.raises(ValueError):
+        await client.request("GET", bad_endpoint, mutating=False)
+
+    assert transport.requests == []
+
+
+@pytest.mark.anyio
+async def test_request_rejects_origin_mismatch(monkeypatch: pytest.MonkeyPatch) -> None:
+    transport = RecordingTransport()
+    client = BugcrowdClient(
+        username=_fake_cred("user"),
+        password=_fake_cred("pass"),
+        transport=transport,
+    )
+
+    orig_build_request = httpx.AsyncClient.build_request
+
+    def spoofed_build_request(self: httpx.AsyncClient, *args: Any, **kwargs: Any) -> httpx.Request:
+        req = orig_build_request(self, *args, **kwargs)
+        req.url = httpx.URL("https://evil.example/programs")
+        return req
+
+    monkeypatch.setattr(httpx.AsyncClient, "build_request", spoofed_build_request)
+
+    with pytest.raises(ValueError, match="origin"):
+        await client.request("GET", "/programs", mutating=False)
+
+    assert transport.requests == []
