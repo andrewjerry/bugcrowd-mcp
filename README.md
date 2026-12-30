@@ -22,18 +22,22 @@ import asyncio
 import httpx
 from bugcrowd_mcp import BugcrowdClient, ReadOnlyModeError
 
+
 async def main() -> None:
     client = BugcrowdClient(
         username="demo-user",
         password="demo-token",
         read_only=True,
-        transport=httpx.MockTransport(lambda req: httpx.Response(200, json={"data": [{"id": "example-bounty"}]})),
+        transport=httpx.MockTransport(
+            lambda req: httpx.Response(200, json={"data": [{"id": "example-bounty"}]})
+        ),
     )
     print(await client.list_programs(filter_params={"state": "active"}, page_limit=5, sort="name"))
     try:
         await client.create_submission({"data": {"type": "submission"}})
     except ReadOnlyModeError as exc:
         print("Read-only blocked:", exc)
+
 
 asyncio.run(main())
 ```
