@@ -1,0 +1,41 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.andrewjerry/bugcrowd-mcp",
+  "description": "Async FastMCP server for the Bugcrowd REST API with ID validation and read-only mode.",
+  "repository": {
+    "url": "https://github.com/andrewjerry/bugcrowd-mcp",
+    "source": "github"
+  },
+  "version": "0.1.0",
+  "packages": [
+    {
+      "registryType": "pypi",
+      "identifier": "bugcrowd-mcp",
+      "version": "0.1.0",
+      "runtimeHint": "uvx",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "BUGCROWD_API_USERNAME",
+          "description": "Bugcrowd API token username.",
+          "isRequired": true,
+          "isSecret": true
+        },
+        {
+          "name": "BUGCROWD_API_PASSWORD",
+          "description": "Bugcrowd API token password.",
+          "isRequired": true,
+          "isSecret": true
+        },
+        {
+          "name": "BUGCROWD_READ_ONLY",
+          "description": "Set to 1, true, or yes to block mutating submission tools before any HTTP call.",
+          "isRequired": false,
+          "isSecret": false
+        }
+      ]
+    }
+  ]
+}

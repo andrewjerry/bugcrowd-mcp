@@ -23,8 +23,8 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install locked dependencies
-        run: uv sync --locked --dev
+      - name: Install frozen dependencies
+        run: uv sync --frozen --dev
 
       - name: Check formatting
         run: uv run ruff format --check

@@ -55,3 +55,36 @@ jobs:
 
       - name: Publish to PyPI
         uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+
+  publish-container:
+    needs: release-please
+    if: ${{ always() && ((github.event_name == 'push' && needs.release-please.result == 'success' && needs.release-please.outputs.release_created == 'true') || (github.event_name == 'workflow_dispatch' && inputs.tag != '')) }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+      attestations: write
+    steps:
+      - name: Checkout release tag
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.tag || needs.release-please.outputs.tag_name }}
+
+      - name: Log in to GHCR
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build, scan, sign, and push container image
+        uses: andrewjerry/repo-security-gates/actions/docker-build-scan-push@d8ebaae9253704746804dc094e5b4ba723f85232
+        with:
+          image-name: bugcrowd-mcp
+          dockerfile: Dockerfile
+          registry-repo: ghcr.io/andrewjerry
+          push: "true"
+          tags: "${{ inputs.tag || needs.release-please.outputs.tag_name }},latest"
+          attest-provenance: "true"
+          attest-sbom: "true"

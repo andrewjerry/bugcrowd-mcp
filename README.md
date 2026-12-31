@@ -1,5 +1,7 @@
 # bugcrowd-mcp
 
+<!-- mcp-name: io.github.andrewjerry/bugcrowd-mcp -->
+
 [![CI](https://github.com/andrewjerry/bugcrowd-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/andrewjerry/bugcrowd-mcp/actions/workflows/ci.yml)
 [![PyPI](https://img.shields.io/pypi/v/bugcrowd-mcp)](https://pypi.org/project/bugcrowd-mcp/)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
@@ -13,6 +15,23 @@ Run with `uv`:
 
 ```bash
 uvx bugcrowd-mcp --read-only
+```
+
+Or add it to Claude Code / Cursor:
+
+```json
+{
+  "mcpServers": {
+    "bugcrowd": {
+      "command": "uvx",
+      "args": ["bugcrowd-mcp", "--read-only"],
+      "env": {
+        "BUGCROWD_API_USERNAME": "<your-username>",
+        "BUGCROWD_API_PASSWORD": "<your-password>"
+      }
+    }
+  }
+}
 ```
 
 Or use `BugcrowdClient` directly with an injected `httpx.MockTransport`:
