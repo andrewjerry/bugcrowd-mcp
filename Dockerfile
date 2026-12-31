@@ -16,7 +16,8 @@ LABEL org.opencontainers.image.source="https://github.com/andrewjerry/bugcrowd-m
       org.opencontainers.image.licenses="Apache-2.0" \
       org.opencontainers.image.description="Async FastMCP server for the Bugcrowd REST API with ID validation and read-only mode."
 
-RUN groupadd --system --gid 10001 app && \
+RUN apt-get update && apt-get upgrade -y --no-install-recommends && rm -rf /var/lib/apt/lists/* && \
+    groupadd --system --gid 10001 app && \
     useradd --system --uid 10001 --gid app --home-dir /app --no-create-home app
 
 WORKDIR /app

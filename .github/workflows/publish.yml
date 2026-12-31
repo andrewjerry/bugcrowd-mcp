@@ -79,7 +79,7 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Build, scan, sign, and push container image
-        uses: andrewjerry/repo-security-gates/actions/docker-build-scan-push@d8ebaae9253704746804dc094e5b4ba723f85232
+        uses: andrewjerry/repo-security-gates/actions/docker-build-scan-push@ae87984ece234c81dc2172bb82fb107b6a2dc820
         with:
           image-name: bugcrowd-mcp
           dockerfile: Dockerfile
