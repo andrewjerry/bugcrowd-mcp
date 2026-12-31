@@ -88,3 +88,4 @@ jobs:
           tags: "${{ inputs.tag || needs.release-please.outputs.tag_name }},latest"
           attest-provenance: "true"
           attest-sbom: "true"
+          output-format: table

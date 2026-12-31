@@ -8,7 +8,7 @@ WORKDIR /app
 COPY pyproject.toml uv.lock README.md LICENSE ./
 COPY src ./src
 
-RUN uv sync --frozen --no-dev
+RUN uv sync --frozen --no-dev --no-editable
 
 FROM python:3.12-slim@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76 AS runtime
 
@@ -17,6 +17,7 @@ LABEL org.opencontainers.image.source="https://github.com/andrewjerry/bugcrowd-m
       org.opencontainers.image.description="Async FastMCP server for the Bugcrowd REST API with ID validation and read-only mode."
 
 RUN apt-get update && apt-get upgrade -y --no-install-recommends && rm -rf /var/lib/apt/lists/* && \
+    rm -rf /usr/local/lib/python3.12/site-packages/pip* /usr/local/lib/python3.12/site-packages/wheel* /usr/local/bin/pip* && \
     groupadd --system --gid 10001 app && \
     useradd --system --uid 10001 --gid app --home-dir /app --no-create-home app
 
